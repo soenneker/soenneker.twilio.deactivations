@@ -32,8 +32,7 @@ public sealed class TwilioDeactivationsUtil : ITwilioDeactivationsUtil
     {
         cancellationToken.ThrowIfCancellationRequested();
         TwilioOpenApiClient client = await _clientUtil.Get(cancellationToken).NoSync();
-        string url = "https://messaging.twilio.com/v1/Deactivations?Date=" +
-                     date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        string url = string.Create(CultureInfo.InvariantCulture, $"https://messaging.twilio.com/v1/Deactivations?Date={date:yyyy-MM-dd}");
         // GetAsync returns no response value (SendNoContentAsync). Capture the native response
         // to inspect the redirect location, final request URI, or JSON body.
         var handler = new Microsoft.Kiota.Abstractions.NativeResponseHandler();
@@ -46,10 +45,10 @@ public sealed class TwilioDeactivationsUtil : ITwilioDeactivationsUtil
         // Twilio can return a 307 to the signed report. Depending on transport settings,
         // the response may already be the text file, so recover its final URI before parsing JSON.
         if ((int)response.StatusCode is 301 or 302 or 303 or 307 or 308 && response.Headers.Location is { } location)
-            return ValidateDownloadUrl(new Uri(new Uri(url), location));
+            return ValidateDownloadUrl(location.IsAbsoluteUri ? location : new Uri(new Uri(url), location));
         response.EnsureSuccessStatusCode();
         if (response.RequestMessage?.RequestUri is { } finalUri &&
-            !string.Equals(finalUri.Host, new Uri(url).Host, StringComparison.OrdinalIgnoreCase))
+            !string.Equals(finalUri.Host, "messaging.twilio.com", StringComparison.OrdinalIgnoreCase))
             return ValidateDownloadUrl(finalUri);
         await using Stream stream = await response.Content.ReadAsStreamAsync(cancellationToken).NoSync();
         using JsonDocument document =
