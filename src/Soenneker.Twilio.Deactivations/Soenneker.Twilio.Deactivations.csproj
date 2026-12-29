@@ -46,7 +46,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Soenneker.Twilio.OpenApiClientUtil" Version="11.0.301" />
+        <PackageReference Include="Soenneker.Twilio.OpenApiClientUtil" Version="11.0.302" />
     </ItemGroup>
 </Project>
 
